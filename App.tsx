@@ -4,51 +4,54 @@ import { Header } from './components/Header';
 import { UploadZone } from './components/UploadZone';
 import { ConfigurationPanel } from './components/ConfigurationPanel';
 import { ResultGallery } from './components/ResultGallery';
-import { GenerationConfig, GeneratedImage } from './types';
+import { GenerationConfig, GeneratedImage, Language } from './types';
 import { generateLookbookImages } from './services/geminiService';
+import { translations } from './translations';
 
 const App: React.FC = () => {
-  const [hasApiKey, setHasApiKey] = useState<boolean>(false);
+  const [hasApiKey, setHasApiKey] = useState<boolean>(true);
   const [sourceImage, setSourceImage] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [results, setResults] = useState<GeneratedImage[]>([]);
+  const [lang, setLang] = useState<Language>('vi');
+  
   const [config, setConfig] = useState<GenerationConfig>({
     gender: 'female',
     styles: ['cyclorama'],
-    modelType: 'western',
+    modelType: 'asian',
     backgroundType: 'studio',
     aspectRatio: '3:4',
-    quantity: 2,
+    quantity: 4, // TỐI ƯU: Mặc định 4 ảnh để trải nghiệm tốt hơn trong chế độ mock
     pose: 'static',
     lighting: 'studio-neutral',
     angle: 'eye-level',
     fabricDetail: 'high-detail',
-    engine: 'gemini-3-pro-image-preview',
-    shotScale: 'full-body'
+    engine: 'gemini-2.5-flash-image', // TỐI ƯU: Mặc định Flash để ổn định và rẻ hơn
+    shotScale: 'standard',
+    language: 'vi'
   });
 
+  const t = translations[lang];
+
   useEffect(() => {
-    const checkKey = async () => {
-      // @ts-ignore
-      if (window.aistudio) {
-        try {
-          // @ts-ignore
-          const hasKey = await window.aistudio.hasSelectedApiKey();
-          setHasApiKey(hasKey);
-        } catch (e) {
-          console.warn("Studio Auth Check Skipped", e);
-        }
-      }
-    };
-    checkKey();
+    setConfig(prev => ({ ...prev, language: lang }));
+  }, [lang]);
+
+  // TỐI ƯU: Bỏ check API key để vào thẳng app
+  useEffect(() => {
+    // App now runs in mock mode if no API key is present
   }, []);
 
   const handleOpenKeySelector = async () => {
     // @ts-ignore
     if (window.aistudio) {
-      // @ts-ignore
-      await window.aistudio.openSelectKey();
-      setHasApiKey(true);
+      try {
+        // @ts-ignore
+        await window.aistudio.openSelectKey();
+        setHasApiKey(true);
+      } catch (e) {
+        console.error("Failed to open key selector", e);
+      }
     }
   };
 
@@ -60,17 +63,19 @@ const App: React.FC = () => {
       const generated = await generateLookbookImages(sourceImage, config);
       setResults(prev => [...generated, ...prev]);
     } catch (error: any) {
-      console.error("Studio Error:", error);
-      const msg = error?.message || JSON.stringify(error);
+      console.error("Lumière Studio Error:", error);
+      const errorStr = typeof error === 'string' ? error : (error?.message || JSON.stringify(error));
       
-      const isAuthError = msg.includes("403") || msg.includes("PERMISSION") || msg.includes("denied");
-      
-      if (isAuthError) {
+      if (errorStr.includes("429") || errorStr.includes("RESOURCE_EXHAUSTED")) {
+        alert(t.errors.quota);
+      } else if (errorStr.includes("403") || errorStr.includes("PERMISSION_DENIED")) {
+        alert(t.errors.auth);
         setHasApiKey(false);
-        alert("Studio Authentication Required. Please re-select your professional API key.");
         handleOpenKeySelector();
+      } else if (errorStr.includes("SAFETY")) {
+        alert(t.errors.safety);
       } else {
-        alert(`Production Alert: ${msg}`);
+        alert(`${t.errors.generic}${errorStr}`);
       }
     } finally {
       setIsGenerating(false);
@@ -83,26 +88,34 @@ const App: React.FC = () => {
         <div className="max-w-md w-full text-center space-y-10">
           <div className="space-y-4">
              <div className="w-16 h-16 bg-white text-black flex items-center justify-center font-black text-4xl mx-auto rounded-xl italic shadow-2xl">L</div>
-             <h1 className="text-4xl font-light tracking-[0.4em]">LUMIÈRE</h1>
-             <p className="text-[10px] font-black uppercase tracking-[0.5em] text-gray-500">AI Fashion Production Studio</p>
+             <h1 className="text-4xl font-light tracking-[0.4em]">{t.auth.title}</h1>
+             <p className="text-[10px] font-black uppercase tracking-[0.5em] text-gray-500">{t.auth.subtitle}</p>
           </div>
           
           <div className="bg-white/5 p-8 rounded-2xl border border-white/10 space-y-6">
             <p className="text-gray-400 text-sm leading-relaxed tracking-wide font-medium">
-              READY FOR PRODUCTION? <br/>
-              CONNECT YOUR PROFESSIONAL CLOUD KEY TO START GENERATING 4K ASSETS.
+              {t.auth.ready} <br/>
+              {t.auth.connect}
             </p>
-            <button
-              onClick={handleOpenKeySelector}
-              className="w-full py-5 bg-white text-black font-black uppercase tracking-[0.2em] text-xs rounded-xl hover:bg-gray-100 transition-all shadow-2xl active:scale-95"
-            >
-              Initialize Studio
-            </button>
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={handleOpenKeySelector}
+                className="w-full py-5 bg-white text-black font-black uppercase tracking-[0.2em] text-xs rounded-xl hover:bg-gray-100 transition-all shadow-2xl active:scale-95"
+              >
+                {t.auth.init}
+              </button>
+              <button 
+                onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
+                className="text-[10px] text-gray-500 hover:text-white transition-colors uppercase tracking-widest"
+              >
+                {lang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+              </button>
+            </div>
           </div>
 
           <div className="pt-10 border-t border-white/5">
              <a href="https://ai.google.dev/gemini-api/docs/billing" target="_blank" className="text-[9px] text-gray-600 hover:text-white transition-colors uppercase tracking-[0.3em] font-bold">
-               Requires Paid API Tier for Pro Rendering
+               {t.auth.requirements}
              </a>
           </div>
         </div>
@@ -113,6 +126,8 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-white selection:bg-black selection:text-white">
       <Header 
+        lang={lang}
+        setLang={setLang}
         onReset={() => { setSourceImage(null); setResults([]); }} 
         onChangeKey={handleOpenKeySelector}
       />
@@ -122,17 +137,18 @@ const App: React.FC = () => {
           <div className="space-y-8">
             <header className="flex items-center gap-4">
               <span className="w-8 h-[2px] bg-black"></span>
-              <h2 className="text-[12px] font-black uppercase tracking-[0.3em]">Source</h2>
+              <h2 className="text-[12px] font-black uppercase tracking-[0.3em]">{t.upload.title}</h2>
             </header>
-            <UploadZone onImageSelect={setSourceImage} currentImage={sourceImage} />
+            <UploadZone lang={lang} onImageSelect={setSourceImage} currentImage={sourceImage} />
           </div>
 
           <div className="space-y-8">
             <header className="flex items-center gap-4">
               <span className="w-8 h-[2px] bg-black"></span>
-              <h2 className="text-[12px] font-black uppercase tracking-[0.3em]">Config</h2>
+              <h2 className="text-[12px] font-black uppercase tracking-[0.3em]">Precision Config</h2>
             </header>
             <ConfigurationPanel 
+              lang={lang}
               config={config} 
               setConfig={setConfig} 
               isGenerating={isGenerating} 
@@ -146,20 +162,20 @@ const App: React.FC = () => {
           <div className="flex items-center justify-between mb-12">
             <header className="flex items-center gap-4">
               <span className="w-8 h-[2px] bg-black"></span>
-              <h2 className="text-[12px] font-black uppercase tracking-[0.3em]">Collection</h2>
+              <h2 className="text-[12px] font-black uppercase tracking-[0.3em]">{t.gallery.title}</h2>
             </header>
             <div className="flex gap-4">
-              <span className="text-[10px] font-bold text-black bg-gray-100 px-3 py-1 rounded-full uppercase tracking-tighter">Engine: {config.engine.includes('pro') ? 'PRO 4K' : 'FLASH'}</span>
-              <span className="text-[10px] font-bold text-black bg-gray-100 px-3 py-1 rounded-full uppercase tracking-tighter">Status: {isGenerating ? 'RENDER' : 'READY'}</span>
+              <span className="text-[10px] font-bold text-black bg-gray-100 px-3 py-1 rounded-full uppercase tracking-tighter">{t.gallery.engine}: {config.engine.includes('pro') ? 'V4.1 ULTRA' : 'V4.1 FLASH (Eco)'}</span>
+              <span className="text-[10px] font-bold text-black bg-gray-100 px-3 py-1 rounded-full uppercase tracking-tighter">{t.gallery.status}: {isGenerating ? 'RENDER' : 'READY'}</span>
             </div>
           </div>
-          <ResultGallery results={results} isGenerating={isGenerating} />
+          <ResultGallery lang={lang} results={results} isGenerating={isGenerating} />
         </section>
       </main>
 
       <footer className="p-10 text-center border-t border-gray-50">
         <p className="text-[10px] font-black text-gray-200 uppercase tracking-[0.6em]">
-          LUMIÈRE // OPTIC-PRIME v3.0 GITHUB READY // ULTRA-FIDELITY ASSETS
+          LUMIÈRE // OPTIC-PRIME v4.1 CREDIT OPTIMIZED // ASIAN PRECISION EDITION
         </p>
       </footer>
     </div>

@@ -1,13 +1,17 @@
 
 import React, { useRef } from 'react';
+import { Language } from '../types';
+import { translations } from '../translations';
 
 interface UploadZoneProps {
+  lang: Language;
   onImageSelect: (base64: string) => void;
   currentImage: string | null;
 }
 
-export const UploadZone: React.FC<UploadZoneProps> = ({ onImageSelect, currentImage }) => {
+export const UploadZone: React.FC<UploadZoneProps> = ({ lang, onImageSelect, currentImage }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const t = translations[lang];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -35,8 +39,8 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onImageSelect, currentIm
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
             </svg>
           </div>
-          <p className="text-sm font-medium text-gray-600">Upload Product Photo</p>
-          <p className="text-xs text-gray-400 mt-1">RAW, PNG, or JPEG</p>
+          <p className="text-sm font-medium text-gray-600">{t.upload.prompt}</p>
+          <p className="text-xs text-gray-400 mt-1">{t.upload.formats}</p>
         </div>
       ) : (
         <div className="relative rounded-xl overflow-hidden aspect-square group shadow-inner">
@@ -46,7 +50,7 @@ export const UploadZone: React.FC<UploadZoneProps> = ({ onImageSelect, currentIm
               onClick={() => fileInputRef.current?.click()}
               className="px-4 py-2 bg-white text-black text-xs font-bold rounded-lg hover:bg-gray-100"
             >
-              Replace Image
+              {t.upload.replace}
             </button>
           </div>
         </div>

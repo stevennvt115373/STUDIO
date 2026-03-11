@@ -1,5 +1,5 @@
 
-export type Gender = 'female' | 'male' | 'unisex';
+export type Gender = 'female' | 'male';
 export type LookbookStyle = 'mannequin' | 'lifestyle' | 'cyclorama' | 'editorial' | 'flat-lay';
 export type ModelType = 
   | 'none' 
@@ -20,6 +20,7 @@ export type CameraAngle = 'eye-level' | 'low-angle' | 'high-angle';
 export type FabricEmphasis = 'normal' | 'high-detail';
 export type ModelEngine = 'gemini-3-pro-image-preview' | 'gemini-2.5-flash-image';
 export type ShotScale = 'standard' | 'full-body' | 'close-up';
+export type Language = 'en' | 'vi';
 
 export interface GenerationConfig {
   gender: Gender;
@@ -34,6 +35,7 @@ export interface GenerationConfig {
   fabricDetail: FabricEmphasis;
   engine: ModelEngine;
   shotScale: ShotScale;
+  language: Language;
 }
 
 export interface GeneratedImage {

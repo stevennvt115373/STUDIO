@@ -1,13 +1,17 @@
 
 import React from 'react';
-import { GeneratedImage } from '../types';
+import { GeneratedImage, Language } from '../types';
+import { translations } from '../translations';
 
 interface ResultGalleryProps {
+  lang: Language;
   results: GeneratedImage[];
   isGenerating: boolean;
 }
 
-export const ResultGallery: React.FC<ResultGalleryProps> = ({ results, isGenerating }) => {
+export const ResultGallery: React.FC<ResultGalleryProps> = ({ lang, results, isGenerating }) => {
+  const t = translations[lang];
+
   if (results.length === 0 && !isGenerating) {
     return (
       <div className="flex flex-col items-center justify-center py-40 text-center">
@@ -17,8 +21,8 @@ export const ResultGallery: React.FC<ResultGalleryProps> = ({ results, isGenerat
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
           </svg>
         </div>
-        <h3 className="text-xs font-black uppercase tracking-[0.4em] text-gray-400 mb-2">Awaiting Studio Input</h3>
-        <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest italic">Digital production queue empty.</p>
+        <h3 className="text-xs font-black uppercase tracking-[0.4em] text-gray-400 mb-2">{t.gallery.awaiting}</h3>
+        <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest italic">{t.gallery.empty}</p>
       </div>
     );
   }
@@ -47,7 +51,7 @@ export const ResultGallery: React.FC<ResultGalleryProps> = ({ results, isGenerat
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
               <div className="flex justify-between items-end">
                 <div className="text-white space-y-2">
-                  <p className="text-[9px] font-black uppercase tracking-[0.3em]">Shot Scale: {img.config.shotScale}</p>
+                  <p className="text-[9px] font-black uppercase tracking-[0.3em]">{t.gallery.shot}: {img.config.shotScale}</p>
                   <p className="text-lg font-light tracking-tighter">{img.config.modelType.toUpperCase()} ARCHETYPE</p>
                 </div>
                 <button 
