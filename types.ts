@@ -45,3 +45,43 @@ export interface GeneratedImage {
   status: 'pending' | 'completed' | 'failed';
   timestamp: number;
 }
+
+// --- Facebook Auto-Post B2B ---
+
+export type B2BPostTopic =
+  | 'ket-noi-nha-cung-cap'
+  | 'tim-nha-may-gia-cong'
+  | 'cong-suat-san-xuat'
+  | 'chat-luong-xuat-khau'
+  | 'xu-huong-thi-truong'
+  | 'nguyen-lieu-vai-moi'
+  | 'hop-tac-san-xuat'
+  | 'don-hang-xuat-khau';
+
+export interface B2BContent {
+  topic: B2BPostTopic | string;
+  caption: string;
+  hashtags: string[];
+  imagePrompt: string;
+}
+
+export interface FacebookConfig {
+  accessToken: string;
+  targetId: string; // me hoặc page-id
+  postTarget: 'personal' | 'page';
+}
+
+export type FacebookPostStatus =
+  | 'idle'
+  | 'generating-content'
+  | 'generating-image'
+  | 'posting'
+  | 'success'
+  | 'error';
+
+export interface FacebookPostResult {
+  success: boolean;
+  postId?: string;
+  postUrl?: string;
+  error?: string;
+}
